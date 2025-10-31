@@ -1,0 +1,19 @@
+kind: Route
+apiVersion: route.openshift.io/v1
+metadata:
+  name: my-first-idp-application
+  labels:
+    app: my-first-idp-application
+    app.kubernetes.io/component: my-first-idp-application
+    app.kubernetes.io/instance: my-first-idp-application
+    backstage.io/kubernetes-id: my-first-idp-application
+  annotations:
+    openshift.io/host.generated: 'true'
+spec:
+  to:
+    kind: Service
+    name: my-first-idp-application
+    weight: 100
+  port:
+    targetPort: http
+  wildcardPolicy: None

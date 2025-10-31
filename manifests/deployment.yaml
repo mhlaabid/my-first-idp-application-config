@@ -1,0 +1,49 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: my-first-idp-application
+  labels:
+    app: my-first-idp-application
+    backstage.io/kubernetes-id: my-first-idp-application
+spec:
+  selector:
+    matchLabels:
+      app: my-first-idp-application
+  template:
+    metadata:
+      annotations:
+        prometheus.io/path: /actuator/prometheus
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "8080"
+      labels:
+        app: my-first-idp-application
+        backstage.io/kubernetes-id: my-first-idp-application
+    spec:
+      containers:
+        - name: my-first-idp-application
+          image: quay.io/demo/my-first-idp-application:1.0
+          ports:
+            - containerPort: 8080
+              name: http
+          livenessProbe:
+            httpGet:
+              port: 8080
+              path: /actuator/health/liveness
+              scheme: HTTP
+            timeoutSeconds: 1
+            periodSeconds: 10
+            successThreshold: 1
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              port: 8080
+              path: /actuator/health/readiness
+              scheme: HTTP
+            timeoutSeconds: 1
+            periodSeconds: 10
+            successThreshold: 1
+            failureThreshold: 3
+          resources:
+            limits:
+              memory: 1024Mi
+          
